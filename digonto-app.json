@@ -1,0 +1,36 @@
+{
+  "slug": "digonto-notes",
+  "name": "Digonto Notes",
+  "version": "1.0.0",
+  "comment": "Notes, checklists and an encrypted password vault with 2FA codes - plain Markdown files you own",
+  "entry": "digonto_notes.py",
+  "files": [
+    "digonto_notes.py",
+    "noteskit",
+    "digonto_ui.py",
+    "digonto_frame.py",
+    "assets",
+    "requirements.txt",
+    "README.txt"
+  ],
+  "requirements": "requirements.txt",
+  "check": "import PySide6.QtWidgets, PySide6.QtGui; import cryptography.hazmat.primitives.ciphers.aead; import noteskit.store, noteskit.vault",
+  "needs_tk": false,
+  "apt": [
+    "libxcb-cursor0"
+  ],
+  "macos_min": 11,
+  "categories": "Office;Utility;TextTools;",
+  "keywords": "notes;notebook;checklist;todo;markdown;password;vault;2fa;totp;",
+  "wm_class": "digonto-notes",
+  "mime": [
+    "text/markdown"
+  ],
+  "legacy": {
+    "linux": [],
+    "darwin": [],
+    "windows": []
+  },
+  "extensions": [],
+  "uti": []
+}
