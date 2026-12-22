@@ -1,7 +1,7 @@
 {
   "slug": "digonto-notes",
   "name": "Digonto Notes",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "comment": "Notes, checklists and an encrypted password vault with 2FA codes - plain Markdown files you own",
   "entry": "digonto_notes.py",
   "files": [
