@@ -3,6 +3,7 @@
 
     <!-- Digonto Notes has no internet permission at all: your notes stay in your folder -->
     <application
+        android:name=".DgApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
