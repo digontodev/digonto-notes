@@ -53,7 +53,7 @@ class MainActivity : AppCompatActivity() {
             setSingleLine()
             setTextColor(Dg.INK)
             setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = GradientDrawable().apply { cornerRadius = dpf(14f); setColor(Color.WHITE); setStroke(dp(1), Dg.LINE) }
+            background = GradientDrawable().apply { cornerRadius = dpf(14f); setColor(Dg.CARD); setStroke(dp(1), Dg.LINE) }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
@@ -116,7 +116,7 @@ class MainActivity : AppCompatActivity() {
         setPadding(dp(14), dp(7), dp(14), dp(7))
         setTextColor(if (on) Dg.DEEP else Dg.INK)
         background = if (on) GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Dg.ROSE, Dg.AMBER)).apply { cornerRadius = dpf(16f) }
-                     else GradientDrawable().apply { cornerRadius = dpf(16f); setColor(Color.WHITE); setStroke(dp(1), Dg.LINE) }
+                     else GradientDrawable().apply { cornerRadius = dpf(16f); setColor(Dg.CARD); setStroke(dp(1), Dg.LINE) }
         setOnClickListener { click() }
     }
 
@@ -162,7 +162,7 @@ class MainActivity : AppCompatActivity() {
     private fun card(n: Note, body: String, colour: String): View {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply { cornerRadius = dpf(16f); setColor(Color.WHITE); setStroke(dp(1), Dg.LINE) }
+            background = GradientDrawable().apply { cornerRadius = dpf(16f); setColor(Dg.CARD); setStroke(dp(1), Dg.LINE) }
             setOnClickListener { if (trashView) restoreAsk(n) else open(n) }
         }
         row.addView(View(this).apply {
