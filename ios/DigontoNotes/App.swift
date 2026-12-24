@@ -99,7 +99,7 @@ struct ListView: View {
                     let n = store.newNote("New note", notebook: notebook ?? "")
                     path.append(n)
                 } label: {
-                    Image(systemName: "plus").font(.title2.bold()).foregroundStyle(Dg.deep)
+                    Image(systemName: "plus").font(.title2.bold()).foregroundStyle(.white)
                         .frame(width: 60, height: 60).background(Dg.main).clipShape(Circle()).shadow(radius: 6)
                 }.padding(22)
             }
