@@ -1,5 +1,11 @@
 """Digonto Notes - notes, checklists and an encrypted password vault. Plain Markdown files in a folder you choose
 (put it in your Digonto Sync folder: every computer has the same notes). Works fully offline."""
+try:
+    from digonto_i18n import tr as _t
+except ImportError:  # pragma: no cover
+    def _t(s):
+        return s
+
 import os
 import sys
 import time
@@ -140,13 +146,13 @@ class VaultPage(QWidget):
         b.addWidget(self.lock_text)
         self.pw1 = QLineEdit()
         self.pw1.setEchoMode(QLineEdit.Password)
-        self.pw1.setPlaceholderText("Master password")
+        self.pw1.setPlaceholderText(_t("Master password"))
         self.pw1.returnPressed.connect(self._unlock)
         self.pw1.textChanged.connect(self._create_hint)
         b.addWidget(self.pw1)
         self.pw2 = QLineEdit()
         self.pw2.setEchoMode(QLineEdit.Password)
-        self.pw2.setPlaceholderText("The same again")
+        self.pw2.setPlaceholderText(_t("The same again"))
         self.pw2.returnPressed.connect(self._unlock)
         b.addWidget(self.pw2)
         self.pw_hint = dim("")
@@ -173,28 +179,28 @@ class VaultPage(QWidget):
         h.setContentsMargins(8, 8, 8, 8)
         left = QVBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search passwords …")
+        self.search.setPlaceholderText(_t("Search passwords …"))
         self.search.textChanged.connect(self._fill)
         left.addWidget(self.search)
         self.list = QListWidget()
         self.list.currentItemChanged.connect(self._pick)
         left.addWidget(self.list, 1)
         row = QHBoxLayout()
-        add = QPushButton("+ New")
+        add = QPushButton(_t("+ New"))
         ui.primary(add)
         add.clicked.connect(self.add)
         row.addWidget(add)
-        more = QPushButton("More …")
+        more = QPushButton(_t("More …"))
         m = QMenu(more)
-        m.addAction("Import passwords (CSV from Chrome, Firefox, Bitwarden …) …", self.import_csv)
-        m.addAction("Export passwords (CSV, not encrypted) …", self.export_csv)
+        m.addAction(_t("Import passwords (CSV from Chrome, Firefox, Bitwarden …) …"), self.import_csv)
+        m.addAction(_t("Export passwords (CSV, not encrypted) …"), self.export_csv)
         m.addSeparator()
-        m.addAction("Passwords used more than once …", self.show_reused)
-        m.addAction("Change master password …", self.change_master)
+        m.addAction(_t("Passwords used more than once …"), self.show_reused)
+        m.addAction(_t("Change master password …"), self.change_master)
         more.setMenu(m)
         row.addWidget(more)
-        lock = QPushButton("Lock")
-        lock.setToolTip("Lock the vault now (Ctrl+L)")
+        lock = QPushButton(_t("Lock"))
+        lock.setToolTip(_t("Lock the vault now (Ctrl+L)"))
         lock.clicked.connect(self.lock)
         row.addWidget(lock)
         left.addLayout(row)
@@ -225,22 +231,22 @@ class VaultPage(QWidget):
         self.e_url.setPlaceholderText("https://")
         f.addRow("Website", self._with(self.e_url, [("Open", self.open_url)]))
         self.e_totp = QLineEdit()
-        self.e_totp.setPlaceholderText("2FA secret or otpauth:// link (optional)")
+        self.e_totp.setPlaceholderText(_t("2FA secret or otpauth:// link (optional)"))
         f.addRow("2FA secret", self.e_totp)
         self.code = QPushButton("")
-        self.code.setToolTip("Click to copy the 2FA code")
+        self.code.setToolTip(_t("Click to copy the 2FA code"))
         self.code.setStyleSheet("font-size:22px; font-weight:700; letter-spacing:4px; text-align:left;")
         self.code.clicked.connect(lambda: self.copy(self.code.property("code") or "", False))
         f.addRow("2FA code", self.code)
         self.e_folder = QLineEdit()
-        self.e_folder.setPlaceholderText("e.g. Work, Bank, Shops")
+        self.e_folder.setPlaceholderText(_t("e.g. Work, Bank, Shops"))
         f.addRow("Folder", self.e_folder)
         self.e_notes = QPlainTextEdit()
-        self.e_notes.setPlaceholderText("Notes (also encrypted)")
+        self.e_notes.setPlaceholderText(_t("Notes (also encrypted)"))
         f.addRow("Notes", self.e_notes)
         self.e_changed = dim("")
         f.addRow("", self.e_changed)
-        rm = QPushButton("Delete this entry")
+        rm = QPushButton(_t("Delete this entry"))
         rm.clicked.connect(self.remove)
         f.addRow("", rm)
         for e in (self.e_title, self.e_user, self.e_pw, self.e_url, self.e_totp, self.e_folder):
@@ -276,14 +282,14 @@ class VaultPage(QWidget):
 
     def show_lock(self, msg=""):
         new = not self.vault.exists
-        self.lock_title.setText("Make your password vault" if new else "🔒 Passwords are locked")
+        self.lock_title.setText(_t("Make your password vault") if new else "🔒 Passwords are locked")
         self.lock_text.setText(
             "Choose one strong master password. It opens all your passwords - write it down and keep it safe: "
             "nobody (not even Digonto) can open the vault without it." if new else
             "Type your master password to open them.")
         self.pw2.setVisible(new)
         self.pw_hint.setVisible(new)
-        self.unlock_btn.setText("Make the vault" if new else "Unlock")
+        self.unlock_btn.setText(_t("Make the vault") if new else "Unlock")
         self.pw1.clear()
         self.pw2.clear()
         self.lock_msg.setText(msg)
@@ -303,13 +309,13 @@ class VaultPage(QWidget):
         try:
             if not self.vault.exists:
                 if pw != self.pw2.text():
-                    self.lock_msg.setText("The two passwords are not the same.")
+                    self.lock_msg.setText(_t("The two passwords are not the same."))
                     return
                 self.vault.create(pw)
             else:
                 self.vault.unlock(pw)
         except vt.WrongPassword:
-            self.lock_msg.setText("Wrong master password.")
+            self.lock_msg.setText(_t("Wrong master password."))
             self.pw1.selectAll()
             return
         except Exception as e:  # noqa: BLE001
@@ -344,7 +350,7 @@ class VaultPage(QWidget):
     def _idle_check(self):
         if self.vault and self.vault.unlocked and time.monotonic() - self.last_use > LOCK_AFTER:
             self.lock()
-            self.lock_msg.setText("Locked after 5 minutes without use.")
+            self.lock_msg.setText(_t("Locked after 5 minutes without use."))
 
     # ---- list and details
     def _fill(self, *_):
@@ -416,7 +422,7 @@ class VaultPage(QWidget):
         try:
             self.vault.save()
         except OSError as e:
-            QMessageBox.warning(self, "Passwords", f"Could not save the vault: {e}")
+            QMessageBox.warning(self, _t("Passwords"), f"Could not save the vault: {e}")
             return
         it = self.list.currentItem()
         if it is not None and it.data(Qt.UserRole) == self.cur:
@@ -437,7 +443,7 @@ class VaultPage(QWidget):
         try:
             c, left = vt.totp(t)
         except Exception:  # noqa: BLE001
-            self.code.setText("(not a valid 2FA secret)")
+            self.code.setText(_t("(not a valid 2FA secret)"))
             self.code.setProperty("code", "")
             return
         self.code.setText(f"{c[:len(c) // 2]} {c[len(c) // 2:]}   ({left} s)")
@@ -459,7 +465,7 @@ class VaultPage(QWidget):
         e = self._entry()
         if e is None:
             return
-        if QMessageBox.question(self, "Passwords", f"Delete “{e.get('title') or 'this entry'}”? This cannot be "
+        if QMessageBox.question(self, _t("Passwords"), f"Delete “{e.get('title') or 'this entry'}”? This cannot be "
                                 "undone.") != QMessageBox.Yes:
             return
         self.vault.remove(e["id"])
@@ -493,14 +499,14 @@ class VaultPage(QWidget):
         d = GenDialog(self)
         if d.exec() == QDialog.Accepted and d.value:
             if self.e_pw.text() and QMessageBox.question(
-                    self, "Passwords", "Replace the password of this entry? (The old one is kept in its history.)") \
+                    self, _t("Passwords"), "Replace the password of this entry? (The old one is kept in its history.)") \
                     != QMessageBox.Yes:
                 return
             self.e_pw.setText(d.value)
             self.eye.setChecked(True)
 
     def import_csv(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Import passwords", os.path.expanduser("~"), "CSV (*.csv)")
+        f, _ = QFileDialog.getOpenFileName(self, _t("Import passwords"), os.path.expanduser("~"), "CSV (*.csv)")
         if not f:
             return
         try:
@@ -508,17 +514,17 @@ class VaultPage(QWidget):
                 n = self.vault.import_csv(fh.read())
             self.vault.save()
         except Exception as e:  # noqa: BLE001
-            QMessageBox.warning(self, "Import", f"Could not import: {e}")
+            QMessageBox.warning(self, _t("Import"), f"Could not import: {e}")
             return
         self._fill()
-        QMessageBox.information(self, "Import", f"{n} password(s) imported.\n\nNow delete the CSV file: it is not "
+        QMessageBox.information(self, _t("Import"), f"{n} password(s) imported.\n\nNow delete the CSV file: it is not "
                                 "encrypted.")
 
     def export_csv(self):
-        if QMessageBox.warning(self, "Export", "The exported file is NOT encrypted: anyone who gets it can read all "
+        if QMessageBox.warning(self, _t("Export"), "The exported file is NOT encrypted: anyone who gets it can read all "
                                "your passwords. Export anyway?", QMessageBox.Yes | QMessageBox.No) != QMessageBox.Yes:
             return
-        f, _ = QFileDialog.getSaveFileName(self, "Export passwords", os.path.expanduser("~/passwords.csv"),
+        f, _ = QFileDialog.getSaveFileName(self, _t("Export passwords"), os.path.expanduser("~/passwords.csv"),
                                            "CSV (*.csv)")
         if f:
             with open(f, "w", encoding="utf-8", newline="") as fh:
@@ -527,36 +533,36 @@ class VaultPage(QWidget):
     def show_reused(self):
         r = self.vault.reused()
         if not r:
-            QMessageBox.information(self, "Passwords", "Every password is used only once. 👍")
+            QMessageBox.information(self, _t("Passwords"), "Every password is used only once. 👍")
             return
         lines = [", ".join(t) for t in r.values()]
-        QMessageBox.information(self, "Passwords", "The same password is used for:\n\n• " + "\n• ".join(lines) +
+        QMessageBox.information(self, _t("Passwords"), "The same password is used for:\n\n• " + "\n• ".join(lines) +
                                 "\n\nBetter: a different password for each (use “New …”).")
 
     def change_master(self):
-        old, ok = QInputDialog.getText(self, "Change master password", "Current master password:", QLineEdit.Password)
+        old, ok = QInputDialog.getText(self, _t("Change master password"), "Current master password:", QLineEdit.Password)
         if not ok:
             return
-        new, ok = QInputDialog.getText(self, "Change master password", "New master password (8+ characters):",
+        new, ok = QInputDialog.getText(self, _t("Change master password"), "New master password (8+ characters):",
                                        QLineEdit.Password)
         if not ok:
             return
-        again, ok = QInputDialog.getText(self, "Change master password", "New master password again:",
+        again, ok = QInputDialog.getText(self, _t("Change master password"), "New master password again:",
                                          QLineEdit.Password)
         if not ok:
             return
         if new != again:
-            QMessageBox.warning(self, "Passwords", "The two new passwords are not the same.")
+            QMessageBox.warning(self, _t("Passwords"), "The two new passwords are not the same.")
             return
         try:
             self.vault.change_password(old, new)
         except vt.WrongPassword:
-            QMessageBox.warning(self, "Passwords", "The current master password is wrong.")
+            QMessageBox.warning(self, _t("Passwords"), "The current master password is wrong.")
             return
         except ValueError as e:
-            QMessageBox.warning(self, "Passwords", str(e))
+            QMessageBox.warning(self, _t("Passwords"), str(e))
             return
-        QMessageBox.information(self, "Passwords", "Done. Use the new master password from now on.")
+        QMessageBox.information(self, _t("Passwords"), "Done. Use the new master password from now on.")
 
 
 def st_host(url):
@@ -568,7 +574,7 @@ class GenDialog(QDialog):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.setWindowTitle("New password")
+        self.setWindowTitle(_t("New password"))
         self.value = ""
         v = QVBoxLayout(self)
         self.out = QLineEdit()
@@ -586,23 +592,23 @@ class GenDialog(QDialog):
         row.addWidget(self.len, 1)
         row.addWidget(self.len_lab)
         f.addRow("Length", row)
-        self.digits = QCheckBox("Numbers")
+        self.digits = QCheckBox(_t("Numbers"))
         self.digits.setChecked(True)
-        self.symbols = QCheckBox("Symbols (!#$ …)")
+        self.symbols = QCheckBox(_t("Symbols (!#$ …)"))
         self.symbols.setChecked(True)
-        self.words = QCheckBox("Easy to type (syllables)")
+        self.words = QCheckBox(_t("Easy to type (syllables)"))
         f.addRow("", self.digits)
         f.addRow("", self.symbols)
         f.addRow("", self.words)
         v.addLayout(f)
         row = QHBoxLayout()
-        again = QPushButton("Another one")
+        again = QPushButton(_t("Another one"))
         again.clicked.connect(self.make)
         row.addWidget(again)
         row.addStretch(1)
-        cancel = QPushButton("Cancel")
+        cancel = QPushButton(_t("Cancel"))
         cancel.clicked.connect(self.reject)
-        use = QPushButton("Use it")
+        use = QPushButton(_t("Use it"))
         ui.primary(use)
         use.clicked.connect(self._use)
         row.addWidget(cancel)
@@ -618,7 +624,7 @@ class GenDialog(QDialog):
         self.len_lab.setText(str(self.len.value()))
         self.out.setText(vt.generate(self.len.value(), self.digits.isChecked(), self.symbols.isChecked(),
                                      self.words.isChecked()))
-        self.info.setText("Strength: " + vt.strength(self.out.text())[1])
+        self.info.setText(_t("Strength: ") + vt.strength(self.out.text())[1])
 
     def _use(self):
         self.value = self.out.text()
@@ -657,7 +663,7 @@ class Main(QMainWindow):
         self.side.currentItemChanged.connect(self._side_pick)
         self.side.setContextMenuPolicy(Qt.CustomContextMenu)
         self.side.customContextMenuRequested.connect(self._side_menu)
-        sb = QPushButton("+ Notebook")
+        sb = QPushButton(_t("+ Notebook"))
         sb.clicked.connect(self.new_notebook)
         sv = QVBoxLayout()
         sv.setContentsMargins(8, 8, 0, 8)
@@ -668,7 +674,7 @@ class Main(QMainWindow):
         sw.setMaximumWidth(240)
         # ---- note list
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search notes … (Ctrl+F)")
+        self.search.setPlaceholderText(_t("Search notes … (Ctrl+F)"))
         self.search.textChanged.connect(self.fill_list)
         self.list = QListWidget()
         self.list.setWordWrap(True)
@@ -677,7 +683,7 @@ class Main(QMainWindow):
         self.list.currentItemChanged.connect(self._list_pick)
         self.list.setContextMenuPolicy(Qt.CustomContextMenu)
         self.list.customContextMenuRequested.connect(self._list_menu)
-        self.new_btn = QPushButton("+ New note")
+        self.new_btn = QPushButton(_t("+ New note"))
         ui.primary(self.new_btn)
         self.new_btn.clicked.connect(self.new_note)
         lv = QVBoxLayout()
@@ -690,7 +696,7 @@ class Main(QMainWindow):
         self.list_w.setMinimumWidth(230)
         # ---- editor
         self.title = QLineEdit()
-        self.title.setPlaceholderText("Title")
+        self.title.setPlaceholderText(_t("Title"))
         self.title.setStyleSheet("font-size:20px; font-weight:700; border:none; background:transparent;")
         self.title.textEdited.connect(lambda _t: self.saving.start())
         self.edit = NoteEdit(self)
@@ -709,12 +715,12 @@ class Main(QMainWindow):
         self.pin_btn = QToolButton()
         self.pin_btn.setText("📌")
         self.pin_btn.setCheckable(True)
-        self.pin_btn.setToolTip("Pin to the top")
+        self.pin_btn.setToolTip(_t("Pin to the top"))
         self.pin_btn.clicked.connect(self.toggle_pin)
         tools.addWidget(self.pin_btn)
         self.colour_btn = QToolButton()
         self.colour_btn.setText("●")
-        self.colour_btn.setToolTip("Colour")
+        self.colour_btn.setToolTip(_t("Colour"))
         cm = QMenu(self.colour_btn)
         for c in st.COLOURS:
             pm = QPixmap(14, 14)
@@ -725,12 +731,12 @@ class Main(QMainWindow):
         tools.addWidget(self.colour_btn)
         self.move_btn = QToolButton()
         self.move_btn.setText("📁")
-        self.move_btn.setToolTip("Move to a notebook")
+        self.move_btn.setToolTip(_t("Move to a notebook"))
         self.move_btn.clicked.connect(self.move_note)
         tools.addWidget(self.move_btn)
         self.del_btn = QToolButton()
         self.del_btn.setText("🗑")
-        self.del_btn.setToolTip("Delete (to the trash)")
+        self.del_btn.setToolTip(_t("Delete (to the trash)"))
         self.del_btn.clicked.connect(self.delete_note)
         tools.addWidget(self.del_btn)
         self.when = dim("")
@@ -748,7 +754,7 @@ class Main(QMainWindow):
         tb = QHBoxLayout(self.trash_bar)
         tb.setContentsMargins(6, 0, 6, 0)
         tb.addWidget(dim("This note is in the trash."))
-        rb = QPushButton("Put it back")
+        rb = QPushButton(_t("Put it back"))
         rb.clicked.connect(self.restore_note)
         tb.addWidget(rb)
         tb.addStretch(1)
@@ -802,7 +808,7 @@ class Main(QMainWindow):
             a.triggered.connect(fn)
             menu.addAction(a)
             return a
-        fm = mb.addMenu("File")
+        fm = mb.addMenu(_t("File"))
         act(fm, "New note", self.new_note, "Ctrl+N")
         act(fm, "New notebook …", self.new_notebook, "Ctrl+Shift+N")
         act(fm, "Import notes (Markdown / text files) …", self.import_files)
@@ -812,13 +818,13 @@ class Main(QMainWindow):
         act(fm, "Show the notes folder", lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(self.store.root)))
         fm.addSeparator()
         act(fm, "Exit", self.close, "Ctrl+Q")
-        em = mb.addMenu("Edit")
+        em = mb.addMenu(_t("Edit"))
         act(em, "Find", lambda: (self.search.setFocus(), self.search.selectAll()), "Ctrl+F")
         act(em, "Bold", self.bold, "Ctrl+B")
         act(em, "Italic", self.italic, "Ctrl+I")
         act(em, "Checklist", self.checklist, "Ctrl+Shift+C")
         act(em, "Insert picture …", self.picture)
-        pm = mb.addMenu("Passwords")
+        pm = mb.addMenu(_t("Passwords"))
         act(pm, "Open passwords", lambda: self.goto_vault(), "Ctrl+P")
         act(pm, "Lock now", lambda: self.vault.lock(), "Ctrl+L")
         act(pm, "Make a strong password …", lambda: GenDialog(self).exec())
@@ -867,7 +873,7 @@ class Main(QMainWindow):
             self.open_note(n)
 
     def choose_folder(self):
-        d = QFileDialog.getExistingDirectory(self, "Notes folder", self.store.root)
+        d = QFileDialog.getExistingDirectory(self, _t("Notes folder"), self.store.root)
         if d:
             self.open_folder(d)
 
@@ -919,22 +925,22 @@ class Main(QMainWindow):
         it = self.side.itemAt(pos)
         d = it.data(Qt.UserRole) if it else None
         m = QMenu(self)
-        m.addAction("New notebook …", self.new_notebook)
+        m.addAction(_t("New notebook …"), self.new_notebook)
         if d and d[0] == "book":
-            m.addAction("Rename notebook …", lambda: self.rename_notebook(d[1]))
+            m.addAction(_t("Rename notebook …"), lambda: self.rename_notebook(d[1]))
         if d and d[0] == "trash":
-            m.addAction("Empty the trash …", self.empty_trash)
+            m.addAction(_t("Empty the trash …"), self.empty_trash)
         m.exec(self.side.mapToGlobal(pos))
 
     def new_notebook(self):
-        name, ok = QInputDialog.getText(self, "New notebook", "Name (use / for a notebook inside another):")
+        name, ok = QInputDialog.getText(self, _t("New notebook"), "Name (use / for a notebook inside another):")
         if ok and name.strip():
             b = self.store.add_notebook(name.strip())
             self.view = ("book", b)
             self.fill_side()
 
     def rename_notebook(self, book):
-        name, ok = QInputDialog.getText(self, "Rename notebook", "New name:", text=book.split("/")[-1])
+        name, ok = QInputDialog.getText(self, _t("Rename notebook"), "New name:", text=book.split("/")[-1])
         if not ok or not name.strip():
             return
         src = os.path.join(self.store.root, *book.split("/"))
@@ -1015,11 +1021,11 @@ class Main(QMainWindow):
             return
         m = QMenu(self)
         if self.view[0] == "trash":
-            m.addAction("Put it back", self.restore_note)
+            m.addAction(_t("Put it back"), self.restore_note)
         else:
-            m.addAction("Pin / unpin", self.toggle_pin)
-            m.addAction("Move to a notebook …", self.move_note)
-            m.addAction("Delete", self.delete_note)
+            m.addAction(_t("Pin / unpin"), self.toggle_pin)
+            m.addAction(_t("Move to a notebook …"), self.move_note)
+            m.addAction(_t("Delete"), self.delete_note)
         m.exec(self.list.mapToGlobal(pos))
 
     # ---- one note
@@ -1041,7 +1047,7 @@ class Main(QMainWindow):
         for b in (self.pin_btn, self.colour_btn, self.move_btn, self.del_btn):
             b.setEnabled(not in_trash)
         self.pin_btn.setChecked(bool(n.meta().get("pinned")))
-        self.when.setText("Changed " + time.strftime("%d.%m.%Y %H:%M", time.localtime(n.mtime)) +
+        self.when.setText(_t("Changed ") + time.strftime("%d.%m.%Y %H:%M", time.localtime(n.mtime)) +
                           (f"   ·   📁 {n.notebook}" if n.notebook else ""))
         self.pages.setCurrentIndex(1)
         self.loading = False
@@ -1116,7 +1122,7 @@ class Main(QMainWindow):
         if self.note is None:
             return
         books = ["(no notebook)"] + self.store.notebooks()
-        b, ok = QInputDialog.getItem(self, "Move note", "Notebook:", books, 0, False)
+        b, ok = QInputDialog.getItem(self, _t("Move note"), "Notebook:", books, 0, False)
         if not ok:
             return
         self.save_note()
@@ -1125,7 +1131,7 @@ class Main(QMainWindow):
         self.open_note(self.note)
 
     def import_files(self):
-        files, _ = QFileDialog.getOpenFileNames(self, "Import notes", os.path.expanduser("~"),
+        files, _ = QFileDialog.getOpenFileNames(self, _t("Import notes"), os.path.expanduser("~"),
                                                 "Notes (*.md *.txt *.markdown)")
         book = self.view[1] if self.view[0] == "book" else ""
         for f in files:
@@ -1142,7 +1148,7 @@ class Main(QMainWindow):
         if self.note is None:
             return
         self.save_note()
-        f, _ = QFileDialog.getSaveFileName(self, "Export as PDF", os.path.expanduser(f"~/{self.note.title}.pdf"),
+        f, _ = QFileDialog.getSaveFileName(self, _t("Export as PDF"), os.path.expanduser(f"~/{self.note.title}.pdf"),
                                            "PDF (*.pdf)")
         if not f:
             return
@@ -1217,7 +1223,7 @@ class Main(QMainWindow):
 
     def link(self):
         c = self.edit.textCursor()
-        url, ok = QInputDialog.getText(self, "Link", "Address (https://…):")
+        url, ok = QInputDialog.getText(self, _t("Link"), "Address (https://…):")
         if not ok or not url.strip():
             return
         f = QTextCharFormat()
@@ -1231,7 +1237,7 @@ class Main(QMainWindow):
             c.insertText(url.strip(), f)
 
     def picture(self):
-        f, _ = QFileDialog.getOpenFileName(self, "Picture", os.path.expanduser("~"),
+        f, _ = QFileDialog.getOpenFileName(self, _t("Picture"), os.path.expanduser("~"),
                                            "Pictures (*.png *.jpg *.jpeg *.gif *.webp *.bmp)")
         if f:
             img = QImage(f)
