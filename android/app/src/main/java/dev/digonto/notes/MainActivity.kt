@@ -43,13 +43,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Dg.PAPER) }
-        val bar = header("Digonto Notes", "Markdown notes you own - offline", null)
+        val bar = header(tr("Digonto Notes"), "Markdown notes you own - offline", null)
         headerAction(bar, "⋯") { menu() }
         root.addView(bar)
 
         val top = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(4)) }
         search = EditText(this).apply {
-            hint = "Search notes"
+            hint = tr("Search notes")
             setSingleLine()
             setTextColor(Dg.INK)
             setPadding(dp(14), dp(10), dp(14), dp(10))
@@ -70,12 +70,12 @@ class MainActivity : AppCompatActivity() {
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(6), dp(16), dp(96)) }
         scroll.addView(list)
         frame.addView(scroll, FrameLayout.LayoutParams(MATCH, MATCH))
-        frame.addView(mainButton("+  New note") { newNote() }, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
+        frame.addView(mainButton(tr("+  New note")) { newNote() }, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
             setMargins(0, 0, dp(18), dp(22))
         })
         root.addView(frame, LinearLayout.LayoutParams(MATCH, 0, 1f))
         setContentView(root)
-        if (savedInstanceState == null) Splash.show(this, "Digonto Notes")
+        if (savedInstanceState == null) Splash.show(this, tr("Digonto Notes"))
         handleShare(intent)
     }
 
@@ -123,10 +123,10 @@ class MainActivity : AppCompatActivity() {
     private fun buildChips(nbs: List<String>) {
         chips.removeAllViews()
         val lp = { LinearLayout.LayoutParams(WRAP, WRAP).apply { marginEnd = dp(8) } }
-        chips.addView(chip("All", notebook == null && !trashView) { notebook = null; trashView = false; buildChips(nbs); fill() }, lp())
+        chips.addView(chip(tr("All"), notebook == null && !trashView) { notebook = null; trashView = false; buildChips(nbs); fill() }, lp())
         for (nb in nbs) chips.addView(chip(nb, notebook == nb && !trashView) { notebook = nb; trashView = false; buildChips(nbs); fill() }, lp())
-        chips.addView(chip("+ Notebook", false) { addNotebook() }, lp())
-        chips.addView(chip("Trash", trashView) { trashView = true; buildChips(nbs); fill() }, lp())
+        chips.addView(chip(tr("+ Notebook"), false) { addNotebook() }, lp())
+        chips.addView(chip(tr("Trash"), trashView) { trashView = true; buildChips(nbs); fill() }, lp())
     }
 
     private fun fill() {
@@ -138,10 +138,10 @@ class MainActivity : AppCompatActivity() {
                     .filter { Md.matches(it.first.title, it.second, words) }
             }
             list.removeAllViews()
-            if (trashView && items.isNotEmpty()) list.addView(plainButton("Empty the trash") {
-                AlertDialog.Builder(this@MainActivity).setMessage("Delete the notes in the trash for good?")
-                    .setPositiveButton("Delete") { _, _ -> lifecycleScope.launch { withContext(Dispatchers.IO) { store.emptyTrash() }; fill() } }
-                    .setNegativeButton("Cancel", null).show()
+            if (trashView && items.isNotEmpty()) list.addView(plainButton(tr("Empty the trash")) {
+                AlertDialog.Builder(this@MainActivity).setMessage(tr("Delete the notes in the trash for good?"))
+                    .setPositiveButton(tr("Delete")) { _, _ -> lifecycleScope.launch { withContext(Dispatchers.IO) { store.emptyTrash() }; fill() } }
+                    .setNegativeButton(tr("Cancel"), null).show()
             }.lp(MATCH, WRAP).apply { (layoutParams as LinearLayout.LayoutParams).bottomMargin = dp(10) })
             if (items.isEmpty()) {
                 list.addView(TextView(this@MainActivity).apply {
@@ -213,35 +213,35 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun restoreAsk(n: Note) {
-        AlertDialog.Builder(this).setTitle(n.title).setMessage("Put this note back?")
-            .setPositiveButton("Restore") { _, _ -> lifecycleScope.launch { withContext(Dispatchers.IO) { store.restore(n) }; fill() } }
-            .setNegativeButton("Cancel", null).show()
+        AlertDialog.Builder(this).setTitle(n.title).setMessage(tr("Put this note back?"))
+            .setPositiveButton(tr("Restore")) { _, _ -> lifecycleScope.launch { withContext(Dispatchers.IO) { store.restore(n) }; fill() } }
+            .setNegativeButton(tr("Cancel"), null).show()
     }
 
     private fun addNotebook() {
-        val e = EditText(this).apply { hint = "Notebook name"; setSingleLine() }
-        AlertDialog.Builder(this).setTitle("New notebook").setView(e)
-            .setPositiveButton("Make") { _, _ ->
+        val e = EditText(this).apply { hint = tr("Notebook name"); setSingleLine() }
+        AlertDialog.Builder(this).setTitle(tr("New notebook")).setView(e)
+            .setPositiveButton(tr("Make")) { _, _ ->
                 val name = e.text.toString().trim()
                 if (name.isNotEmpty()) lifecycleScope.launch {
                     notebook = withContext(Dispatchers.IO) { store.addNotebook(name) }
                     trashView = false
                     reload()
                 }
-            }.setNegativeButton("Cancel", null).show()
+            }.setNegativeButton(tr("Cancel"), null).show()
     }
 
     private fun menu() {
         val items = arrayOf("Choose the notes folder (Digonto Sync › Notes) …", "Use the folder on this phone", "About")
-        AlertDialog.Builder(this).setTitle("Notes folder: " + Store.folderName(this)).setItems(items) { _, i ->
+        AlertDialog.Builder(this).setTitle(tr("Notes folder: ") + Store.folderName(this)).setItems(items) { _, i ->
             when (i) {
                 0 -> pickFolder.launch(null)
                 1 -> { Store.useTree(this, null); reload() }
-                2 -> AlertDialog.Builder(this).setTitle("Digonto Notes")
+                2 -> AlertDialog.Builder(this).setTitle(tr("Digonto Notes"))
                     .setMessage("Version ${packageManager.getPackageInfo(packageName, 0).versionName}\n\nEvery note is a plain Markdown file. " +
                         "Choose the same folder that Digonto Sync keeps in step with your computers, and the desktop app shows the same notes.\n\n" +
                         "No account, no internet, no tracking. digonto.dev")
-                    .setPositiveButton("OK", null).show()
+                    .setPositiveButton(tr("OK"), null).show()
             }
         }.show()
     }

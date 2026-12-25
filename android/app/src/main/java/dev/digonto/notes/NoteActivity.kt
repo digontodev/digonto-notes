@@ -47,7 +47,7 @@ class NoteActivity : AppCompatActivity() {
 
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Dg.PAPER) }
         val bar = header(note.notebook.ifEmpty { "Notes" }, null) { finish() }
-        modeBtn = headerAction(bar, "Read") { toggleMode() }
+        modeBtn = headerAction(bar, tr("Read")) { toggleMode() }
         headerAction(bar, "⋯") { menu() }
         root.addView(bar)
 
@@ -66,7 +66,7 @@ class NoteActivity : AppCompatActivity() {
             setTextColor(Dg.INK)
             background = null
             setSingleLine()
-            hint = "Title"
+            hint = tr("Title")
         }
         col.addView(titleBox)
         body = EditText(this).apply {
@@ -75,7 +75,7 @@ class NoteActivity : AppCompatActivity() {
             background = null
             gravity = Gravity.TOP
             minLines = 12
-            hint = "Write here … (Markdown: - [ ] task, ## heading, **bold**)"
+            hint = tr("Write here … (Markdown: - [ ] task, ## heading, **bold**)")
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
         }
         col.addView(body, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -162,7 +162,7 @@ class NoteActivity : AppCompatActivity() {
                 })
             }
         }
-        if (lines.all { it.isBlank() }) reader.addView(TextView(this).apply { text = "Empty note - tap Write."; setTextColor(Dg.SOFT) })
+        if (lines.all { it.isBlank() }) reader.addView(TextView(this).apply { text = tr("Empty note - tap Write."); setTextColor(Dg.SOFT) })
     }
 
     private fun save() {
@@ -201,15 +201,15 @@ class NoteActivity : AppCompatActivity() {
 
     private fun colours() {
         val names = arrayOf("None", "Rose", "Orange", "Yellow", "Green", "Blue", "Violet", "Grey")
-        AlertDialog.Builder(this).setTitle("Colour").setItems(names) { _, i -> store.setMeta(note, colour = Md.COLOURS[i]) }.show()
+        AlertDialog.Builder(this).setTitle(tr("Colour")).setItems(names) { _, i -> store.setMeta(note, colour = Md.COLOURS[i]) }.show()
     }
 
     private fun moveTo() {
         val nbs = listOf("") + store.notebooks()
-        AlertDialog.Builder(this).setTitle("Move to")
+        AlertDialog.Builder(this).setTitle(tr("Move to"))
             .setItems(nbs.map { it.ifEmpty { "Notes (top)" } }.toTypedArray()) { _, i ->
                 note = store.move(note, nbs[i])
-                Toast.makeText(this, "Moved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, tr("Moved"), Toast.LENGTH_SHORT).show()
             }.show()
     }
 }
