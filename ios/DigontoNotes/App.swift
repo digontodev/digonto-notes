@@ -36,7 +36,11 @@ enum Dg {
 struct DigontoNotesApp: App {
     @StateObject private var store = Store()
     var body: some Scene {
-        WindowGroup { ListView().environmentObject(store).tint(Dg.wine) }
+        WindowGroup {
+            OpeningHost(title: "Digonto Notes") {
+     ListView().environmentObject(store).tint(Dg.wine) 
+            }
+        }
     }
 }
 
